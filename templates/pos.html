@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1a2e">
+<title>SmartPOS Maroc</title>
+<style>
+:root{
+  --bg:#1a1a2e; --panel:#16213e; --card:#0f3460; --card2:#0d2d55;
+  --purple:#533483; --purplelt:#6a4c9c;
+  --accent:#e94560; --green:#2ecc71; --orange:#e67e22;
+  --teal:#00b4d8; --gold:#f0a500; --blue:#1a6ca8;
+  --text-w:#f0f0f0; --text-g:#8899aa;
+  --cat-hot:#4a1a05; --cat-cold:#051a4a; --cat-dej:#3a2800; --cat-jus:#003a10;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text-w);font-family:'Segoe UI',sans-serif;
+     overflow:hidden;height:100dvh;}
+
+/* ── UTILS ── */
+.hidden{display:none!important;}
+.btn{border:none;border-radius:6px;cursor:pointer;font-weight:700;
+     padding:12px 20px;transition:filter .15s,transform .1s;font-family:inherit;}
+.btn:active{transform:scale(.96);}
+.btn-purple{background:var(--purple);color:#fff;}
+.btn-green{background:var(--green);color:#000;}
+.btn-teal{background:var(--teal);color:#000;}
+.btn-accent{background:var(--accent);color:#fff;}
+.btn-card{background:var(--card);color:var(--text-g);}
+.btn:hover{filter:brightness(1.15);}
+
+/* ═══════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════ */
+#login-screen{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;height:100dvh;padding:16px;
+  background:linear-gradient(135deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);
+}
+.login-card{
+  background:var(--panel);border-radius:16px;width:100%;max-width:380px;
+  padding:28px 24px;border:1px solid var(--purple);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+}
+.login-logo{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin-bottom:20px;
+}
+.logo-circle{
+  width:52px;height:52px;border-radius:50%;background:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:900;color:var(--purple);flex-shrink:0;
+}
+.login-title{font-size:20px;font-weight:700;color:var(--gold);}
+.login-subtitle{font-size:11px;color:var(--text-g);}
+
+/* Mode tabs */
+.mode-tabs{display:flex;gap:6px;margin-bottom:18px;}
+.mode-tab{
+  flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;
+  font-size:13px;font-weight:700;font-family:inherit;transition:all .2s;
+  background:var(--card);color:var(--text-g);
+}
+.mode-tab.active-srv{background:var(--teal);color:#000;}
+.mode-tab.active-adm{background:var(--purple);color:#fff;}
+
+/* PIN display */
+.pin-display{
+  background:var(--card);border-radius:8px;padding:16px;
+  text-align:center;font-size:32px;letter-spacing:10px;
+  color:var(--teal);min-height:64px;border:1px solid var(--purple);
+  margin-bottom:10px;
+}
+/* Keypad */
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;}
+.key{
+  padding:16px;border:none;border-radius:8px;font-size:20px;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:all .15s;
+  background:var(--card);color:var(--text-w);
+}
+.key:active{transform:scale(.93);}
+.key-del{background:var(--accent);color:#fff;}
+.key-ok{background:var(--green);color:#000;font-size:14px;}
+.key:hover{filter:brightness(1.2);}
+
+/* Input fields */
+.field-group{margin-bottom:12px;}
+.field-label{font-size:11px;color:var(--text-g);margin-bottom:4px;}
+.field-input{
+  width:100%;background:var(--card);border:none;border-bottom:2px solid var(--purple);
+  color:var(--text-w);font-size:15px;padding:10px;outline:none;
+  font-family:inherit;border-radius:4px 4px 0 0;
+}
+.field-input:focus{border-bottom-color:var(--teal);}
+
+.err-msg{color:var(--accent);font-size:12px;min-height:18px;
+         text-align:center;margin:6px 0;}
+
+/* Bottom row on login */
+.login-bottom{display:flex;gap:8px;margin-top:12px;}
+.login-bottom .btn{flex:1;font-size:12px;padding:10px;}
+
+/* ═══════════════════════════════════
+   POS SCREEN
+═══════════════════════════════════ */
+#pos-screen{
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+}
+
+/* Topbar */
+#topbar{
+  background:var(--panel);padding:0 12px;
+  display:flex;align-items:center;gap:8px;
+  height:54px;flex-shrink:0;border-bottom:1px solid var(--card2);
+}
+.topbar-logo{
+  width:36px;height:36px;border-radius:8px;background:var(--purple);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;color:var(--gold);flex-shrink:0;
+}
+#topbar-title{font-size:14px;font-weight:700;color:var(--gold);flex:1;}
+.db-status{font-size:10px;color:var(--green);}
+#user-chip{
+  background:var(--purple);border-radius:6px;padding:5px 10px;
+  font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;
+}
+#logout-btn{
+  background:var(--accent);border:none;border-radius:4px;
+  color:#fff;font-size:13px;cursor:pointer;padding:4px 8px;
+}
+
+/* Category tabs */
+#cat-tabs{
+  background:var(--panel);padding:6px 8px;
+  display:flex;gap:6px;overflow-x:auto;flex-shrink:0;
+  border-bottom:1px solid var(--card2);scrollbar-width:none;
+}
+#cat-tabs::-webkit-scrollbar{display:none;}
+.cat-tab{
+  flex-shrink:0;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;
+  font-size:13px;font-weight:700;font-family:inherit;
+  background:var(--card);color:var(--text-g);transition:all .2s;white-space:nowrap;
+}
+.cat-tab.active{color:#000;}
+.cat-hot.active{background:#e74c3c;}
+.cat-cold.active{background:#3498db;}
+.cat-dej.active{background:#f39c12;}
+.cat-jus.active{background:#2ecc71;}
+
+/* Main body */
+#pos-body{
+  display:flex;flex:1;overflow:hidden;
+}
+
+/* Product grid */
+#grid-wrap{
+  flex:1;overflow-y:auto;padding:8px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:10px;align-content:start;
+}
+@media(max-width:480px){
+  #grid-wrap{grid-template-columns:repeat(2,1fr);}
+}
+@media(min-width:900px){
+  #grid-wrap{grid-template-columns:repeat(4,1fr);}
+}
+
+/* Product card */
+.prod-card{
+  background:var(--card);border-radius:10px;overflow:hidden;
+  border:2px solid var(--card2);cursor:pointer;
+  transition:transform .15s,border-color .15s;
+  display:flex;flex-direction:column;
+}
+.prod-card:active{transform:scale(.96);}
+.prod-card.out-of-stock{border-color:var(--accent);opacity:.7;}
+.prod-img{
+  width:100%;aspect-ratio:4/3;object-fit:cover;
+  background:var(--card2);display:block;
+}
+.prod-emoji-bg{
+  width:100%;aspect-ratio:4/3;
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;
+}
+.prod-info{padding:8px;flex:1;display:flex;flex-direction:column;gap:4px;}
+.prod-name{font-size:12px;font-weight:700;color:var(--text-w);line-height:1.3;}
+.prod-price{font-size:14px;font-weight:700;color:var(--gold);}
+.prod-stock{font-size:10px;}
+.prod-add-btn{
+  margin:0 8px 8px;padding:8px;border:none;border-radius:6px;
+  background:var(--green);color:#000;font-weight:700;font-size:13px;
+  cursor:pointer;font-family:inherit;
+}
+.prod-add-btn:active{transform:scale(.96);}
+.prod-out-label{
+  margin:0 8px 8px;padding:6px;text-align:center;
+  font-size:11px;color:var(--accent);font-weight:700;
+}
+
+/* ── ORDER SIDEBAR (desktop/tablet) ── */
+#order-panel{
+  width:300px;flex-shrink:0;background:var(--panel);
+  display:flex;flex-direction:column;border-left:1px solid var(--card2);
+}
+@media(max-width:700px){
+  #order-panel{display:none;}
+}
+.order-hdr{
+  background:var(--purple);padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.order-hdr-title{font-size:15px;font-weight:700;}
+#clear-btn-desk{
+  background:var(--accent);border:none;border-radius:4px;
+  color:#fff;font-size:18px;cursor:pointer;padding:2px 8px;
+}
+.order-cols{
+  display:grid;grid-template-columns:1fr 40px 60px 32px 32px;
+  padding:6px 10px;background:var(--card2);font-size:10px;color:var(--text-g);
+}
+#order-list{flex:1;overflow-y:auto;}
+.order-row{
+  display:grid;grid-template-columns:1fr 40px 60px 32px 32px;
+  padding:7px 10px;align-items:center;font-size:12px;
+  border-bottom:1px solid var(--card2);
+}
+.order-row:nth-child(even){background:var(--card);}
+.order-row .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.order-row .qty{color:var(--teal);font-weight:700;text-align:center;}
+.order-row .price{color:var(--text-w);font-weight:700;text-align:right;}
+.qbtn{
+  border:none;border-radius:4px;font-size:14px;font-weight:700;
+  cursor:pointer;padding:2px 0;font-family:inherit;
+}
+.qbtn-plus{background:var(--green);color:#000;}
+.qbtn-minus{background:var(--accent);color:#fff;}
+
+.order-total-bar{
+  background:var(--card2);padding:10px 14px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;color:var(--text-g);
+}
+.order-total-bar span{font-size:18px;font-weight:700;color:var(--gold);}
+#validate-btn-desk{
+  margin:8px;padding:14px;background:var(--green);color:#000;
+  border:none;border-radius:8px;font-size:15px;font-weight:700;
+  cursor:pointer;font-family:inherit;
+}
+#validate-btn-desk:active{filter:brightness(.9);}
+
+/* ── BOTTOM ORDER PILL (mobile) ── */
+#order-pill{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--purple);padding:12px 16px;
+  flex-direction:row;align-items:center;z-index:90;
+}
+@media(max-width:700px){
+  #order-pill{display:flex;}
+  #pos-body{padding-bottom:60px;}
+}
+#pill-text{flex:1;font-size:13px;font-weight:600;}
+#pill-open-btn{
+  background:var(--gold);color:#000;border:none;border-radius:6px;
+  padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+
+/* ── BOTTOM SHEET (mobile order) ── */
+#bottom-sheet{
+  display:none;position:fixed;inset:0;z-index:100;
+}
+#sheet-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);}
+#sheet-panel{
+  position:absolute;bottom:0;left:0;right:0;
+  background:var(--panel);border-radius:16px 16px 0 0;
+  max-height:88dvh;display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .3s ease;
+}
+#bottom-sheet.open #sheet-panel{transform:translateY(0);}
+.sheet-hdr{
+  background:var(--purple);padding:14px 16px;border-radius:16px 16px 0 0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sheet-hdr-title{font-size:16px;font-weight:700;}
+.sheet-close{
+  background:var(--accent);border:none;border-radius:6px;
+  color:#fff;font-size:18px;cursor:pointer;padding:2px 8px;
+}
+.sheet-cols{
+  display:grid;grid-template-columns:1fr 44px 64px 36px 36px;
+  padding:8px 14px;background:var(--card2);font-size:11px;color:var(--text-g);
+}
+#sheet-list{flex:1;overflow-y:auto;}
+.sheet-row{
+  display:grid;grid-template-columns:1fr 44px 64px 36px 36px;
+  padding:10px 14px;align-items:center;font-size:13px;
+  border-bottom:1px solid var(--card2);
+}
+.sheet-row:nth-child(even){background:var(--card);}
+.sheet-total-bar{
+  background:var(--card2);padding:12px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.sheet-total-bar span{font-size:20px;font-weight:700;color:var(--gold);}
+#validate-btn-sheet{
+  margin:10px;padding:16px;background:var(--green);color:#000;
+  border:none;border-radius:8px;font-size:16px;font-weight:700;
+  cursor:pointer;font-family:inherit;
+}
+
+/* ── TICKET MODAL ── */
+#ticket-modal{
+  display:none;position:fixed;inset:0;z-index:200;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,.7);padding:16px;
+}
+#ticket-modal.open{display:flex;}
+.ticket-card{
+  background:var(--bg);border-radius:12px;width:100%;max-width:360px;
+  max-height:90dvh;overflow-y:auto;
+  box-shadow:0 8px 40px rgba(0,0,0,.6);
+}
+.ticket-hdr{background:var(--purple);padding:18px;text-align:center;border-radius:12px 12px 0 0;}
+.ticket-logo-circle{
+  width:48px;height:48px;border-radius:50%;background:var(--gold);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:900;color:var(--purple);margin-bottom:6px;
+}
+.ticket-meta{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:var(--card2);
+}
+.ticket-meta-cell{padding:8px;text-align:center;}
+.ticket-meta-cell .lbl{font-size:9px;color:var(--text-g);}
+.ticket-meta-cell .val{font-size:12px;font-weight:700;}
+.ticket-section{padding:0 16px;}
+.ticket-sep{height:1px;background:var(--card2);margin:8px 16px;}
+.ticket-item-row{
+  display:grid;grid-template-columns:1fr 36px 70px;
+  padding:6px 0;font-size:12px;border-bottom:1px solid var(--card2);
+}
+.ticket-item-row .t-qty{color:var(--teal);text-align:center;}
+.ticket-item-row .t-price{text-align:right;font-weight:700;}
+.ticket-total-bar{
+  background:var(--purple);margin:8px 0 0;
+  padding:12px 16px;display:flex;justify-content:space-between;align-items:center;
+}
+.ticket-total-bar .lbl{font-size:14px;font-weight:700;}
+.ticket-total-bar .val{font-size:20px;font-weight:700;color:var(--gold);}
+.ticket-status{text-align:center;padding:10px 16px;font-size:12px;}
+.ticket-footer{text-align:center;padding:8px 16px 4px;font-size:11px;
+               font-style:italic;color:var(--text-g);}
+.ticket-footer-brand{text-align:center;padding:0 0 8px;font-size:9px;color:#334455;}
+.ticket-close-btn{
+  margin:8px 16px 16px;width:calc(100% - 32px);padding:14px;
+  background:var(--accent);color:#fff;border:none;border-radius:8px;
+  font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+
+/* ── SERVEURS MODAL (admin) ── */
+#serveurs-modal{
+  display:none;position:fixed;inset:0;z-index:200;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,.7);padding:16px;
+}
+#serveurs-modal.open{display:flex;}
+.serveurs-card{
+  background:var(--panel);border-radius:12px;width:100%;max-width:420px;
+  max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 8px 40px rgba(0,0,0,.6);
+}
+.serveurs-hdr{background:var(--teal);padding:14px 16px;
+              display:flex;justify-content:space-between;align-items:center;}
+.serveurs-list{flex:1;overflow-y:auto;padding:8px;}
+.serveur-row{
+  background:var(--card);border-radius:6px;padding:10px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:6px;
+}
+.serveur-row .s-name{font-weight:700;font-size:13px;}
+.serveur-row .s-pin{font-size:11px;color:var(--text-g);}
+.serveur-del-btn{background:var(--accent);border:none;border-radius:4px;
+                 color:#fff;font-size:12px;cursor:pointer;padding:4px 8px;}
+.serveurs-add{padding:12px 16px;background:var(--card2);border-top:1px solid var(--card);}
+.serveurs-add-title{font-size:12px;color:var(--teal);font-weight:700;margin-bottom:8px;}
+.add-row{display:flex;gap:8px;margin-bottom:8px;}
+.add-row input{
+  flex:1;background:var(--card);border:none;border-bottom:2px solid var(--purple);
+  color:var(--text-w);font-size:13px;padding:8px;outline:none;
+  font-family:inherit;border-radius:4px 4px 0 0;
+}
+.add-row input:focus{border-bottom-color:var(--teal);}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN SCREEN ═══════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-circle" id="logo-initials">SP</div>
+      <div>
+        <div class="login-title">SmartPOS Maroc</div>
+        <div class="login-subtitle">Systeme de Caisse Professionnel</div>
+      </div>
+    </div>
+
+    <!-- Mode tabs -->
+    <div class="mode-tabs">
+      <button class="mode-tab active-srv" id="tab-srv" onclick="switchMode('serveur')">
+        Serveur
+      </button>
+      <button class="mode-tab" id="tab-adm" onclick="switchMode('admin')">
+        Admin
+      </button>
+    </div>
+
+    <!-- SERVEUR PIN -->
+    <div id="pin-panel">
+      <div class="pin-display" id="pin-dots"></div>
+      <div class="keypad">
+        <button class="key" onclick="pinKey('1')">1</button>
+        <button class="key" onclick="pinKey('2')">2</button>
+        <button class="key" onclick="pinKey('3')">3</button>
+        <button class="key" onclick="pinKey('4')">4</button>
+        <button class="key" onclick="pinKey('5')">5</button>
+        <button class="key" onclick="pinKey('6')">6</button>
+        <button class="key" onclick="pinKey('7')">7</button>
+        <button class="key" onclick="pinKey('8')">8</button>
+        <button class="key" onclick="pinKey('9')">9</button>
+        <button class="key key-del" onclick="pinKey('DEL')">&#9003;</button>
+        <button class="key" onclick="pinKey('0')">0</button>
+        <button class="key key-ok" onclick="pinKey('OK')">OK</button>
+      </div>
+      <p class="err-msg" id="pin-err"></p>
+      <div class="login-bottom">
+        <button class="btn btn-teal" style="font-size:12px" onclick="openRegister()">
+          &#10024; Creer mon compte
+        </button>
+        <button class="btn btn-card" style="font-size:11px" onclick="openAdminServeurs()">
+          Gerer serveurs
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN FORM -->
+    <div id="admin-panel" class="hidden">
+      <div class="field-group">
+        <div class="field-label">Email</div>
+        <input class="field-input" type="email" id="adm-email"
+               placeholder="admin@example.com" autocomplete="username">
+      </div>
+      <div class="field-group">
+        <div class="field-label">Mot de Passe</div>
+        <input class="field-input" type="password" id="adm-pass"
+               placeholder="••••••••" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter')adminLogin()">
+      </div>
+      <p class="err-msg" id="adm-err"></p>
+      <button class="btn btn-purple" style="width:100%;margin-top:4px"
+              onclick="adminLogin()">
+        Se Connecter
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ POS SCREEN ═══════════════ -->
+<div id="pos-screen" class="hidden">
+
+  <!-- Topbar -->
+  <div id="topbar">
+    <div class="topbar-logo" id="topbar-logo">SP</div>
+    <div>
+      <div id="topbar-title">SmartPOS Maroc</div>
+      <div class="db-status" id="db-status"></div>
+    </div>
+    <div style="flex:1"></div>
+    <div id="user-chip">
+      <span id="user-name-chip"></span>
+      <button id="logout-btn" onclick="logout()">&#128274;</button>
+    </div>
+  </div>
+
+  <!-- Category tabs -->
+  <div id="cat-tabs"></div>
+
+  <!-- Body: grid + order -->
+  <div id="pos-body">
+    <div id="grid-wrap"></div>
+
+    <!-- Desktop order panel -->
+    <div id="order-panel">
+      <div class="order-hdr">
+        <span class="order-hdr-title">&#129534; Commande</span>
+        <button id="clear-btn-desk" onclick="clearOrder()">&#128465;</button>
+      </div>
+      <div class="order-cols">
+        <span>Article</span><span style="text-align:center">Qte</span>
+        <span style="text-align:right">Prix</span><span></span><span></span>
+      </div>
+      <div id="order-list"></div>
+      <div class="order-total-bar">
+        <span>TOTAL :</span>
+        <span id="total-desk">0.00 DH</span>
+      </div>
+      <button id="validate-btn-desk" onclick="validateOrder()">
+        &#10004; VALIDER LA COMMANDE
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile order pill -->
+  <div id="order-pill">
+    <span id="pill-text">Commande vide</span>
+    <button id="pill-open-btn" onclick="openSheet()">Voir &#8594;</button>
+  </div>
+</div>
+
+<!-- ═══════════ BOTTOM SHEET (mobile) ═══════════ -->
+<div id="bottom-sheet">
+  <div id="sheet-overlay" onclick="closeSheet()"></div>
+  <div id="sheet-panel">
+    <div class="sheet-hdr">
+      <span class="sheet-hdr-title">&#129534; Votre Commande</span>
+      <div style="display:flex;gap:6px">
+        <button class="qbtn qbtn-minus" style="padding:4px 8px;font-size:16px"
+                onclick="clearOrder()">&#128465;</button>
+        <button class="sheet-close" onclick="closeSheet()">&#10005;</button>
+      </div>
+    </div>
+    <div class="sheet-cols">
+      <span>Article</span><span style="text-align:center">Qte</span>
+      <span style="text-align:right">Prix DH</span><span></span><span></span>
+    </div>
+    <div id="sheet-list"></div>
+    <div class="sheet-total-bar">
+      <span>TOTAL :</span>
+      <span id="total-sheet">0.00 DH</span>
+    </div>
+    <button id="validate-btn-sheet" onclick="validateOrder()">
+      &#10004; VALIDER LA COMMANDE
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════ TICKET MODAL ═══════════ -->
+<div id="ticket-modal">
+  <div class="ticket-card" id="ticket-content"></div>
+</div>
+
+<!-- ═══════════ SERVEURS MODAL ═══════════ -->
+<div id="serveurs-modal">
+  <div class="serveurs-card">
+    <div class="serveurs-hdr">
+      <span style="font-size:16px;font-weight:700">Gestion des Serveurs</span>
+      <button class="sheet-close" onclick="closeServeursModal()">&#10005;</button>
+    </div>
+    <div class="serveurs-list" id="serveurs-list"></div>
+    <div class="serveurs-add">
+      <div class="serveurs-add-title">Ajouter un Serveur</div>
+      <div class="add-row">
+        <input id="new-srv-name" placeholder="Nom du serveur" type="text">
+        <input id="new-srv-pin" placeholder="Code PIN" type="password" maxlength="6"
+               style="max-width:100px">
+      </div>
+      <p class="err-msg" id="srv-err" style="text-align:left;margin:0 0 8px"></p>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-teal" style="font-size:12px;padding:8px 16px"
+                onclick="addServeur()">Ajouter</button>
+        <button class="btn btn-card" style="font-size:12px;padding:8px 16px"
+                onclick="closeServeursModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ REGISTER POPUP ═══════════ -->
+<div id="register-modal" style="display:none;position:fixed;inset:0;z-index:300;
+     align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px;">
+  <div style="background:var(--panel);border-radius:12px;width:100%;max-width:340px;
+              padding:24px;border:1px solid var(--teal);">
+    <div style="font-size:16px;font-weight:700;margin-bottom:4px;">
+      Creer mon compte Serveur
+    </div>
+    <div style="font-size:11px;color:var(--text-g);margin-bottom:16px;">
+      Choisissez votre nom et code PIN
+    </div>
+    <div class="field-group">
+      <div class="field-label">Nom (Prenom)</div>
+      <input class="field-input" id="reg-name" type="text" placeholder="Ahmed">
+    </div>
+    <div class="field-group">
+      <div class="field-label">Code PIN (4-6 chiffres)</div>
+      <input class="field-input" id="reg-pin" type="password"
+             maxlength="6" placeholder="••••">
+    </div>
+    <div class="field-group">
+      <div class="field-label">Confirmer le PIN</div>
+      <input class="field-input" id="reg-pin2" type="password"
+             maxlength="6" placeholder="••••"
+             onkeydown="if(event.key==='Enter')registerServeur()">
+    </div>
+    <p class="err-msg" id="reg-err"></p>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-teal" style="flex:1" onclick="registerServeur()">
+        Creer mon compte
+      </button>
+      <button class="btn btn-card" onclick="closeRegister()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  STATE
+// ═══════════════════════════════════
+let loginMode = 'serveur';
+let pin       = '';
+let products  = [];
+let stockMap  = {};
+let order     = [];
+let activeCat = '';
+let currentUser = null;
+
+const CAT_META = {
+  'BOISSONS CHAUDES': {icon:'☕', cls:'cat-hot'},
+  'BOISSONS FROIDS':  {icon:'🧊', cls:'cat-cold'},
+  'PETIT DEJ':        {icon:'🥐', cls:'cat-dej'},
+  'LES JUS':          {icon:'🍊', cls:'cat-jus'},
+};
+const CAT_BG = {
+  'BOISSONS CHAUDES':'#4a1a05','BOISSONS FROIDS':'#051a4a',
+  'PETIT DEJ':'#2d1f00','LES JUS':'#0a2d10',
+};
+
+// ═══════════════════════════════════
+//  LOGIN
+// ═══════════════════════════════════
+function switchMode(mode) {
+  loginMode = mode;
+  pin = ''; updateDots();
+  document.getElementById('pin-panel').classList.toggle('hidden', mode !== 'serveur');
+  document.getElementById('admin-panel').classList.toggle('hidden', mode !== 'admin');
+  document.getElementById('tab-srv').className =
+    'mode-tab' + (mode === 'serveur' ? ' active-srv' : '');
+  document.getElementById('tab-adm').className =
+    'mode-tab' + (mode === 'admin' ? ' active-adm' : '');
+  document.getElementById('pin-err').textContent = '';
+  document.getElementById('adm-err').textContent = '';
+}
+
+function updateDots() {
+  document.getElementById('pin-dots').textContent = '●'.repeat(pin.length) || '';
+}
+
+function pinKey(k) {
+  const err = document.getElementById('pin-err');
+  if (k === 'DEL') { pin = pin.slice(0,-1); }
+  else if (k === 'OK') { doLoginPin(); return; }
+  else if (pin.length < 6) { pin += k; }
+  updateDots(); err.textContent = '';
+}
+
+async function doLoginPin() {
+  if (!pin) { document.getElementById('pin-err').textContent = 'Entrez votre PIN.'; return; }
+  const err = document.getElementById('pin-err');
+  err.textContent = 'Verification...'; err.style.color = 'var(--gold)';
+  const r = await api('/api/login/pin', {pin});
+  if (r.ok) { currentUser = r; showPOS(); }
+  else {
+    err.textContent = r.error || 'PIN incorrect.';
+    err.style.color = 'var(--accent)';
+    pin = ''; updateDots();
+  }
+}
+
+async function adminLogin() {
+  const email = document.getElementById('adm-email').value.trim();
+  const pass  = document.getElementById('adm-pass').value.trim();
+  const err   = document.getElementById('adm-err');
+  if (!email || !pass) { err.textContent = 'Champs obligatoires.'; return; }
+  err.textContent = 'Connexion...'; err.style.color = 'var(--gold)';
+  const r = await api('/api/login/admin', {email, password: pass});
+  if (r.ok) { currentUser = r; showPOS(); }
+  else { err.textContent = r.error || 'Erreur.'; err.style.color='var(--accent)'; }
+}
+
+// ═══════════════════════════════════
+//  REGISTER
+// ═══════════════════════════════════
+function openRegister() {
+  document.getElementById('register-modal').style.display = 'flex';
+}
+function closeRegister() {
+  document.getElementById('register-modal').style.display = 'none';
+  ['reg-name','reg-pin','reg-pin2'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('reg-err').textContent = '';
+}
+async function registerServeur() {
+  const name = document.getElementById('reg-name').value.trim();
+  const p1   = document.getElementById('reg-pin').value.trim();
+  const p2   = document.getElementById('reg-pin2').value.trim();
+  const err  = document.getElementById('reg-err');
+  if (!name) { err.textContent='Entrez votre nom.'; return; }
+  if (!/^\d{4,6}$/.test(p1)) { err.textContent='PIN : 4 a 6 chiffres.'; return; }
+  if (p1 !== p2) { err.textContent='PINs differents.'; return; }
+  err.textContent = 'Enregistrement...'; err.style.color='var(--gold)';
+  const r = await api('/api/register/serveur', {name, pin: p1});
+  if (r.ok) { currentUser = r; closeRegister(); showPOS(); }
+  else { err.textContent = r.error || 'Erreur.'; err.style.color='var(--accent)'; }
+}
+
+// ═══════════════════════════════════
+//  SHOW POS
+// ═══════════════════════════════════
+async function showPOS() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('pos-screen').classList.remove('hidden');
+  document.getElementById('user-name-chip').textContent = currentUser.name;
+  document.getElementById('db-status').textContent = 'Firestore OK';
+  await loadProducts();
+}
+
+async function loadProducts() {
+  const [prods, stock] = await Promise.all([
+    api('/api/products'), api('/api/stock')
+  ]);
+  products = prods;
+  stockMap = stock;
+  buildCatTabs();
+  renderGrid();
+}
+
+// ═══════════════════════════════════
+//  CATEGORIES
+// ═══════════════════════════════════
+const CATS = ['BOISSONS CHAUDES','BOISSONS FROIDS','PETIT DEJ','LES JUS'];
+
+function buildCatTabs() {
+  const wrap = document.getElementById('cat-tabs');
+  wrap.innerHTML = '';
+  CATS.forEach(cat => {
+    const m = CAT_META[cat] || {icon:'🍽',cls:''};
+    const short = cat.replace('BOISSONS ','');
+    const btn = document.createElement('button');
+    btn.className = `cat-tab ${m.cls}`;
+    btn.dataset.cat = cat;
+    btn.textContent = `${m.icon}  ${short}`;
+    btn.onclick = () => selectCat(cat);
+    wrap.appendChild(btn);
+  });
+  if (!activeCat) selectCat(CATS[0]);
+  else selectCat(activeCat);
+}
+
+function selectCat(cat) {
+  activeCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(b => {
+    const m = CAT_META[b.dataset.cat] || {cls:''};
+    b.classList.remove('active');
+    if (b.dataset.cat === cat) b.classList.add('active');
+  });
+  renderGrid();
+}
+
+// ═══════════════════════════════════
+//  PRODUCT GRID
+// ═══════════════════════════════════
+function normalizeForImg(name) {
+  return name.toLowerCase()
+    .replace(/[éèêë]/g,'e').replace(/[àâä]/g,'a')
+    .replace(/[ùûü]/g,'u').replace(/[îï]/g,'i')
+    .replace(/[ôö]/g,'o').replace(/ç/g,'c')
+    .replace(/[ ]/g,'_').replace(/[/'\\]/g,'_');
+}
+
+function renderGrid() {
+  const wrap = document.getElementById('grid-wrap');
+  wrap.innerHTML = '';
+  const items = products.filter(p => p.category === activeCat);
+  if (!items.length) {
+    wrap.innerHTML = '<p style="color:var(--text-g);padding:40px">Aucun produit</p>';
+    return;
+  }
+  const catBg = CAT_BG[activeCat] || '#1a1a2e';
+  items.forEach(item => {
+    const qty    = stockMap[item.name] ?? -1;
+    const isOut  = qty === 0;
+    const card   = document.createElement('div');
+    card.className = 'prod-card' + (isOut ? ' out-of-stock' : '');
+
+    const imgSrc = '/images/products/' + normalizeForImg(item.name) + '.png';
+    card.innerHTML = `
+      <img class="prod-img" src="${imgSrc}"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+           alt="${item.name}">
+      <div class="prod-emoji-bg" style="background:${catBg};display:none">
+        ${item.emoji || '🍽'}
+      </div>
+      <div class="prod-info">
+        <div class="prod-name">${item.name}</div>
+        <div class="prod-price">${item.price.toFixed(2)} DH</div>
+        ${qty >= 0 ? `<div class="prod-stock" style="color:${qty===0?'var(--accent)':qty<=10?'var(--orange)':'var(--green)'}">
+          ${qty > 0 ? 'Stock: '+qty : 'RUPTURE'}
+        </div>` : ''}
+      </div>
+      ${isOut
+        ? '<div class="prod-out-label">Epuise</div>'
+        : `<button class="prod-add-btn" onclick="addItem(${JSON.stringify(JSON.stringify(item))})">
+             + Ajouter
+           </button>`
+      }`;
+    wrap.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════
+//  ORDER
+// ═══════════════════════════════════
+function addItem(itemJson) {
+  const item = JSON.parse(itemJson);
+  const existing = order.find(o => o.name === item.name);
+  if (existing) existing.qty++;
+  else order.push({name: item.name, price: item.price, qty: 1});
+  refreshOrder();
+}
+
+function changeQty(name, delta) {
+  const o = order.find(o => o.name === name);
+  if (!o) return;
+  o.qty += delta;
+  if (o.qty <= 0) order = order.filter(o => o.name !== name);
+  refreshOrder();
+}
+
+function clearOrder() {
+  if (order.length && !confirm('Effacer toute la commande ?')) return;
+  order = []; refreshOrder();
+  closeSheet();
+}
+
+function refreshOrder() {
+  const total = order.reduce((s, o) => s + o.price * o.qty, 0);
+  const nb    = order.reduce((s, o) => s + o.qty, 0);
+
+  // Desktop list
+  const dList = document.getElementById('order-list');
+  dList.innerHTML = order.map(o => `
+    <div class="order-row">
+      <span class="name" title="${o.name}">${o.name}</span>
+      <span class="qty">${o.qty}</span>
+      <span class="price">${(o.price*o.qty).toFixed(2)}</span>
+      <button class="qbtn qbtn-plus" onclick="changeQty('${esc(o.name)}',1)">+</button>
+      <button class="qbtn qbtn-minus" onclick="changeQty('${esc(o.name)}',-1)">-</button>
+    </div>`).join('');
+  document.getElementById('total-desk').textContent = total.toFixed(2) + ' DH';
+
+  // Sheet list
+  const sList = document.getElementById('sheet-list');
+  sList.innerHTML = order.map(o => `
+    <div class="sheet-row">
+      <span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+            title="${o.name}">${o.name}</span>
+      <span style="color:var(--teal);font-weight:700;text-align:center">${o.qty}</span>
+      <span style="text-align:right;font-weight:700">${(o.price*o.qty).toFixed(2)}</span>
+      <button class="qbtn qbtn-plus" onclick="changeQty('${esc(o.name)}',1)">+</button>
+      <button class="qbtn qbtn-minus" onclick="changeQty('${esc(o.name)}',-1)">-</button>
+    </div>`).join('');
+  document.getElementById('total-sheet').textContent = total.toFixed(2) + ' DH';
+
+  // Pill
+  document.getElementById('pill-text').textContent =
+    nb > 0 ? `🛒 ${nb} article${nb>1?'s':''} • ${total.toFixed(2)} DH`
+           : 'Commande vide';
+}
+
+function esc(s) { return s.replace(/'/g, "\\'"); }
+
+// ═══════════════════════════════════
+//  BOTTOM SHEET
+// ═══════════════════════════════════
+function openSheet()  {
+  const s = document.getElementById('bottom-sheet');
+  s.style.display = 'block';
+  setTimeout(() => s.classList.add('open'), 10);
+}
+function closeSheet() {
+  const s = document.getElementById('bottom-sheet');
+  s.classList.remove('open');
+  setTimeout(() => s.style.display = 'none', 300);
+}
+
+// ═══════════════════════════════════
+//  VALIDATE
+// ═══════════════════════════════════
+async function validateOrder() {
+  if (!order.length) { alert('Commande vide. Ajoutez des articles.'); return; }
+  const total = order.reduce((s,o) => s + o.price*o.qty, 0);
+  const items = order.map(o => ({name:o.name, price:o.price, qty:o.qty}));
+
+  const vBtn1 = document.getElementById('validate-btn-desk');
+  const vBtn2 = document.getElementById('validate-btn-sheet');
+  [vBtn1, vBtn2].forEach(b => { if(b){b.disabled=true; b.textContent='Enregistrement...'; }});
+
+  const result = await api('/api/sale', {items, total});
+
+  [vBtn1, vBtn2].forEach(b => { if(b){b.disabled=false; b.textContent='✔ VALIDER LA COMMANDE'; }});
+
+  if (result.ok) {
+    // update local stock
+    items.forEach(it => {
+      if (stockMap[it.name] !== undefined)
+        stockMap[it.name] = Math.max(0, stockMap[it.name] - it.qty);
+    });
+    showTicket(items, total, result);
+    order = []; refreshOrder(); renderGrid(); closeSheet();
+  } else {
+    alert('Erreur: ' + (result.error || 'Firestore'));
+  }
+}
+
+// ═══════════════════════════════════
+//  TICKET
+// ═══════════════════════════════════
+function showTicket(items, total, result) {
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const date = `${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()}`;
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const num  = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const sub  = items.reduce((s,i) => s + i.price*i.qty, 0);
+
+  document.getElementById('ticket-content').innerHTML = `
+    <div class="ticket-hdr">
+      <div class="ticket-logo-circle">SP</div>
+      <div style="font-size:16px;font-weight:700;color:#fff">SmartPOS Maroc</div>
+      <div style="font-size:10px;color:#d0c0f0">TICKET DE CAISSE</div>
+    </div>
+    <div class="ticket-meta">
+      <div class="ticket-meta-cell"><div class="lbl">N Ticket</div><div class="val">#${num}</div></div>
+      <div class="ticket-meta-cell"><div class="lbl">Date</div><div class="val">${date}</div></div>
+      <div class="ticket-meta-cell"><div class="lbl">Heure</div><div class="val">${time}</div></div>
+    </div>
+    <div class="ticket-section" style="padding-top:6px">
+      <div style="font-size:10px;color:var(--text-g);padding:4px 0">
+        Serveur : ${currentUser.name}
+      </div>
+    </div>
+    <div class="ticket-sep"></div>
+    <div class="ticket-section">
+      ${items.map(i => `
+        <div class="ticket-item-row">
+          <span>${i.name}</span>
+          <span class="t-qty">x${i.qty}</span>
+          <span class="t-price">${(i.price*i.qty).toFixed(2)}</span>
+        </div>`).join('')}
+    </div>
+    <div class="ticket-total-bar">
+      <span class="lbl">TOTAL</span>
+      <span class="val">${total.toFixed(2)} DH</span>
+    </div>
+    <div class="ticket-status" style="color:${result.doc_id?'var(--green)':'var(--orange)'}">
+      ${result.doc_id ? 'Sauve sur Firebase' : 'Sauve localement'}
+    </div>
+    <div class="ticket-footer">Merci de votre visite !</div>
+    <div class="ticket-footer-brand">SmartPOS Maroc</div>
+    <button class="ticket-close-btn" onclick="closeTicket()">Fermer</button>
+  `;
+  document.getElementById('ticket-modal').classList.add('open');
+  document.getElementById('ticket-modal').style.display = 'flex';
+}
+
+function closeTicket() {
+  const m = document.getElementById('ticket-modal');
+  m.classList.remove('open'); m.style.display = 'none';
+}
+
+// ═══════════════════════════════════
+//  SERVEURS MODAL (admin)
+// ═══════════════════════════════════
+async function openAdminServeurs() {
+  // check if admin first by trying to load
+  const list = await api('/api/serveurs');
+  if (!Array.isArray(list)) {
+    switchMode('admin');
+    document.getElementById('adm-err').textContent = 'Connexion admin requise.';
+    return;
+  }
+  renderServeursList(list);
+  const m = document.getElementById('serveurs-modal');
+  m.style.display = 'flex'; m.classList.add('open');
+}
+
+function closeServeursModal() {
+  const m = document.getElementById('serveurs-modal');
+  m.classList.remove('open'); m.style.display = 'none';
+}
+
+function renderServeursList(list) {
+  const wrap = document.getElementById('serveurs-list');
+  if (!list.length) {
+    wrap.innerHTML = '<p style="padding:16px;color:var(--text-g);font-size:13px">Aucun serveur.</p>';
+    return;
+  }
+  wrap.innerHTML = list.map(s => `
+    <div class="serveur-row">
+      <div>
+        <div class="s-name">${s.name}</div>
+        <div class="s-pin">PIN: ${'●'.repeat((s.pin||'').length)}</div>
+      </div>
+      <button class="serveur-del-btn"
+              onclick="deleteServeur('${s.pin}','${esc(s.name)}')">
+        Supprimer
+      </button>
+    </div>`).join('');
+}
+
+async function addServeur() {
+  const name = document.getElementById('new-srv-name').value.trim();
+  const p    = document.getElementById('new-srv-pin').value.trim();
+  const err  = document.getElementById('srv-err');
+  if (!name) { err.textContent='Entrez un nom.'; return; }
+  if (!/^\d{4,6}$/.test(p)) { err.textContent='PIN : 4 a 6 chiffres.'; return; }
+  err.textContent='Enregistrement...'; err.style.color='var(--gold)';
+  const r = await api('/api/register/serveur', {name, pin: p});
+  if (r.ok) {
+    document.getElementById('new-srv-name').value='';
+    document.getElementById('new-srv-pin').value='';
+    err.textContent='';
+    const list = await api('/api/serveurs');
+    renderServeursList(list);
+  } else {
+    err.textContent = r.error || 'Erreur.'; err.style.color='var(--accent)';
+  }
+}
+
+async function deleteServeur(pin, name) {
+  if (!confirm(`Supprimer ${name} ?`)) return;
+  const r = await api('/api/serveurs/delete', {pin});
+  if (r.ok) {
+    const list = await api('/api/serveurs');
+    renderServeursList(list);
+  }
+}
+
+// ═══════════════════════════════════
+//  LOGOUT
+// ═══════════════════════════════════
+async function logout() {
+  if (!confirm('Deconnecter ?')) return;
+  await api('/api/logout', {});
+  currentUser = null; order = [];
+  document.getElementById('pos-screen').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  pin = ''; updateDots();
+}
+
+// ═══════════════════════════════════
+//  API HELPER
+// ═══════════════════════════════════
+async function api(url, body) {
+  const opts = body !== undefined
+    ? {method:'POST',headers:{'Content-Type':'application/json'},
+       body: JSON.stringify(body)}
+    : {method:'GET'};
+  const r = await fetch(url, opts);
+  return r.json();
+}
+
+// ═══════════════════════════════════
+//  INIT — check existing session
+// ═══════════════════════════════════
+(async () => {
+  const me = await api('/api/me');
+  if (me.ok) { currentUser = me; showPOS(); }
+})();
+</script>
+</body>
+</html>

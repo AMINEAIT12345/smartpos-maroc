@@ -1,0 +1,7 @@
+serviceAccountKey.json
+firebase_config.json
+session.json
+__pycache__/
+*.pyc
+*.pyo
+.env

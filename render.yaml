@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: smartpos-maroc
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn web_server:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: FIREBASE_WEB_API_KEY
+        sync: false
